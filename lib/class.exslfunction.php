@@ -27,11 +27,13 @@ class EXSLFunction{
 		$params = $reflector->getParameters();
 		$strParams = ''; 
 		$strPassParams = '';
+		$isNodeFunction = false;
 			foreach( $params as $param) {
 				$strParams .= '<xsl:param name="' . $param->getName() . '" />';
 					if ($param->isArray()) {
 						// function wants a DomDocument (which comes wrapped in an array)
 						$strPassParams .= 'exsl:node-set($' . $param->getName() . ")";
+						$isNodeFunction = true;
 					} else {
 						$strPassParams .= '$' . $param->getName();
 					}
@@ -41,7 +43,7 @@ class EXSLFunction{
 		$strFunction = 	'<func:function name="' . $prefix . ":" . $this->fn_handle . '" xmlns:func="http://exslt.org/functions" >' 
 			. $strParams .
 				'<func:result>
-					<xsl:copy-of select="php:function(\'' . $this->fn_name . '\',' . $strPassParams . ')" />
+					<xsl:copy-of select="' . ($isNodeFunction ? 'php:functionNode' : 'php:function') . '(\'' . $this->fn_name . '\',' . $strPassParams . ')" />
 				</func:result>
 			</func:function>';
 			
